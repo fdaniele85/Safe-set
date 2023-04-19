@@ -1,0 +1,16 @@
+population_size 200
+elite_percentage 0.25
+mutants_percentage 0.2
+num_elite_parents 2
+total_parents 3
+bias_type LOGINVERSE
+num_independent_populations 2
+pr_number_pairs 1
+pr_minimum_distance 0.25
+pr_type DIRECT
+pr_selection BESTSOLUTION
+alpha_block_size 1.0
+pr_percentage 1.0
+exchange_interval 200
+num_exchange_indivuduals 2
+reset_interval 600
