@@ -4,7 +4,9 @@
 
 #include "Decoder.h"
 #include <algorithm>
-#include "containers/containers.h"
+#ifdef _OPENMP
+#include <omp.h>
+#endif
 #include "easylogging++.h"
 #include <lemon/adaptors.h>
 #include <lemon/connectivity.h>
@@ -15,6 +17,9 @@ namespace dferone::safe_set {
     }
 
     BRKGA::fitness_t Decoder::decode(BRKGA::Chromosome &chromosome, bool rewrite) {
+#ifdef _OPENMP
+        LOG(DEBUG) << "Thread: " << omp_get_thread_num();
+#endif
         const auto &g = instance_.getGraph();
         BRKGA::fitness_t cost = 0.0;
         Graph::EdgeMap<bool> selected_edges(g, true);
