@@ -1,0 +1,83 @@
+//
+// Created by daniele on 21/04/23.
+//
+
+#include "Solution.h"
+
+#include <ranges.h>
+#include <easylogging++.h>
+#include <lemon/connectivity.h>
+
+namespace dferone::safe_set {
+    Solution::Solution(const Instance &instance, const BRKGA::Chromosome &chromosome) : instance_(instance),
+                                                                                        selected_nodes_(
+                                                                                                instance.getGraph(),
+                                                                                                false), selected_edges_(
+                    instance.getGraph(), false),
+                                                                                        components_(
+                                                                                                instance.getGraph()) {
+        is_feasible_ = false;
+
+        const auto &graph = instance_.getGraph();
+        for (uint i = 0; i < chromosome.size(); ++i) {
+            auto node = graph.nodeFromId(i);
+
+            if (chromosome[i] <= 0.5) {
+                selected_nodes_[node] = true;
+                cost_ += instance_.getCost(node);
+                is_feasible_ = true;
+            }
+        }
+
+        for (auto e: dferone::ranges::edges(graph)) {
+            auto u = graph.u(e);
+            auto v = graph.v(e);
+
+            if (selected_nodes_[u] == selected_nodes_[v]) {
+                selected_edges_[e] = true;
+            } else {
+                cut_.insert(e);
+            }
+        }
+
+        auto filtered = lemon::filterEdges(graph, selected_edges_);
+        auto n_of_comp = lemon::connectedComponents(filtered, components_);
+
+        components_weight_.resize(n_of_comp, 0.0);
+
+        for (auto node: dferone::ranges::nodes(graph)) {
+            components_weight_[components_[node]] += instance_.getCost(node);
+        }
+
+        for (auto edge: cut_) {
+            auto u = graph.u(edge);
+            auto v = graph.v(edge);
+            if (selected_nodes_[u]) {
+                if (components_weight_[components_[u]] < components_weight_[components_[v]]) {
+                    is_feasible_ = false;
+                }
+            } else if (components_weight_[components_[v]] < components_weight_[components_[u]]) {
+                is_feasible_ = false;
+            }
+        }
+    }
+
+    double Solution::getCost() const {
+        return cost_;
+    }
+
+    bool Solution::isFeasible() const {
+        return is_feasible_;
+    }
+
+    std::set<uint> Solution::getNodes() const {
+        const auto &g = instance_.getGraph();
+        std::set<uint> ret;
+        for (auto node: dferone::ranges::nodes(g)) {
+            if (selected_nodes_[node]) {
+                ret.insert(g.id(node));
+            }
+        }
+        return ret;
+    }
+} // dferone::safe_set

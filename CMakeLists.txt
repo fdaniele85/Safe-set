@@ -18,7 +18,7 @@ add_compile_definitions(ELPP_NO_DEFAULT_LOG_FILE IL_STD)
 
 find_package(docopt COMPONENTS CXX REQUIRED)
 
-add_executable(safe_set main.cpp entities/Instance.cpp algorithm/Decoder.cpp algorithm/Parameters.cpp algorithm/BRKGA.cpp algorithm/BRKGA.h)
+add_executable(safe_set main.cpp entities/Instance.cpp algorithm/Decoder.cpp algorithm/Parameters.cpp algorithm/BRKGA.cpp algorithm/BRKGA.h entities/Solution.cpp)
 target_include_directories(safe_set PRIVATE external ${dferone_SOURCE_DIR} ${DOCOPT_INCLUDE_DIRS})
 
 
