@@ -26,6 +26,7 @@ namespace dferone::safe_set {
         --populations <populations>             Number of populations [default: 2]
         --pr-iterations <arg>                   Number of iterations between Path-Relinking [default: 50]
         --block-size <arg>                      Block size for Path-Relinking [default: 1]
+        --weighted                              The instances are weighted
 
     Required at least one of:
         --max-iterations <max_iterations>           Maximum number of iterations

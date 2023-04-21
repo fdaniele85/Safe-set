@@ -21,6 +21,13 @@ namespace dferone::safe_set {
     private:
         const Instance &instance_;
 
+        BRKGA::fitness_t ls(BRKGA::Chromosome &vector);
+        BRKGA::fitness_t internal_decode(BRKGA::Chromosome &vector, bool rewrite);
+
+        BRKGA::fitness_t best_cost_ { std::numeric_limits<BRKGA::fitness_t>::infinity() };
+        uint ls_ {0};
+        uint total_ {0};
+        uint infinity_ {0};
     };
 
 }

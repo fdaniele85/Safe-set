@@ -45,7 +45,7 @@ int main(int argc, char *argv[]) {
         ss << argv[i] << ' ';
     }
     LOG(INFO) << ss.str();
-    dferone::safe_set::Instance instance(par.input_file);
+    dferone::safe_set::Instance instance(par.input_file, true);
 
     dferone::safe_set::BRKGA brkga(instance, par);
     auto ret = brkga.solve();
