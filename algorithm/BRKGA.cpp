@@ -104,7 +104,8 @@ namespace dferone::safe_set {
         js["time"]["system"] = t.systemTime();
         js["time"]["user"] = t.userTime();
         js["solution"] = nlohmann::json::object();
-        js["solution"]["nodes"] = decoder_.getSolution(algorithm.getBestChromosome());
+        Solution s(instance_, algorithm.getBestChromosome());
+        js["solution"]["nodes"] = s.getNodes();
         js["solution"]["cost"] = algorithm.getBestFitness();
         js["incumbents"] = incumbents;
 

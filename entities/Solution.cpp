@@ -63,7 +63,11 @@ namespace dferone::safe_set {
     }
 
     double Solution::getCost() const {
-        return cost_;
+        if (is_feasible_) {
+            return cost_;
+        }
+
+        return std::numeric_limits<double>::infinity();
     }
 
     bool Solution::isFeasible() const {
@@ -79,5 +83,55 @@ namespace dferone::safe_set {
             }
         }
         return ret;
+    }
+
+    void Solution::swap(Graph::Node node) {
+        const auto &g = instance_.getGraph();
+        selected_nodes_[node] = !selected_nodes_[node];
+        if (selected_nodes_[node]) {
+            cost_ += instance_.getCost(node);
+        } else {
+            cost_ -= instance_.getCost(node);
+        }
+
+        for (Graph::IncEdgeIt e(g, node); e != lemon::INVALID; ++e) {
+            auto u = g.u(e);
+            auto v = g.v(e);
+
+            selected_edges_[e] = (selected_nodes_[u] == selected_nodes_[v]);
+            if (selected_edges_[e]) {
+                cut_.erase(e);
+            } else {
+                cut_.insert(e);
+            }
+        }
+
+        auto filtered = lemon::filterEdges(g, selected_edges_);
+        auto n_of_comp = lemon::connectedComponents(filtered, components_);
+
+        components_weight_.resize(n_of_comp);
+        std::ranges::fill(components_weight_, 0.0);
+
+        is_feasible_ = false;
+        for (auto node: dferone::ranges::nodes(g)) {
+            components_weight_[components_[node]] += instance_.getCost(node);
+            if (selected_nodes_[node]) {
+                is_feasible_ = true;
+            }
+        }
+
+        for (auto edge: cut_) {
+            auto u = g.u(edge);
+            auto v = g.v(edge);
+            if (selected_nodes_[u]) {
+                if (components_weight_[components_[u]] < components_weight_[components_[v]]) {
+                    is_feasible_ = false;
+                }
+            } else if (components_weight_[components_[v]] < components_weight_[components_[u]]) {
+                is_feasible_ = false;
+            }
+        }
+
+
     }
 } // dferone::safe_set

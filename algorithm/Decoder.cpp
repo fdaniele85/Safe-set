@@ -19,7 +19,7 @@ namespace dferone::safe_set {
     }
 
     BRKGA::fitness_t Decoder::decode(BRKGA::Chromosome &chromosome, bool rewrite) {
-        auto cost = internal_decode(chromosome, rewrite);
+        auto cost = make_solution(chromosome, rewrite);
 #pragma omp critical
         {
             ++total_;
@@ -49,18 +49,6 @@ namespace dferone::safe_set {
         return cost;
     }
 
-    std::vector<uint> Decoder::getSolution(const BRKGA::Chromosome &chromosome) const {
-        const auto &g = instance_.getGraph();
-        std::vector<uint> ret;
-        for (auto node : dferone::ranges::nodes(g)) {
-            if (chromosome[g.id(node)] <= 0.5) {
-                ret.push_back(g.id(node));
-            }
-        }
-
-        return ret;
-   }
-
     BRKGA::fitness_t Decoder::ls(BRKGA::Chromosome &chromosome) {
         dferone::containers::FiniteSet<uint> selected(chromosome.size());
         for (uint i = 0; i < chromosome.size(); ++i) {
@@ -69,7 +57,9 @@ namespace dferone::safe_set {
             }
         }
 
-        auto best_cost = internal_decode(chromosome, false);
+        Solution s(instance_, chromosome);
+
+        auto best_cost = s.getCost();
         const auto &graph = instance_.getGraph();
 
         while (!selected.empty()) {
@@ -81,13 +71,13 @@ namespace dferone::safe_set {
                 }
             }
 
-            auto temp = chromosome[max_node];
-            chromosome[max_node] = 0.9;
-            auto c = internal_decode(chromosome, false);
+            s.swap(graph.nodeFromId(max_node));
+            auto c = s.getCost();
             if (c < best_cost) {
                 best_cost = c;
+                chromosome[max_node] = 0.9;
             } else {
-                chromosome[max_node] = temp;
+                s.swap(graph.nodeFromId(max_node));
             }
             selected.remove(max_node);
         }
@@ -95,11 +85,11 @@ namespace dferone::safe_set {
         return best_cost;
     }
 
-    BRKGA::fitness_t Decoder::internal_decode(BRKGA::Chromosome &chromosome, bool rewrite) {
+    BRKGA::fitness_t Decoder::make_solution(BRKGA::Chromosome &vector, bool rewrite) {
 #ifdef _OPENMP
         LOG(DEBUG) << "Thread: " << omp_get_thread_num();
 #endif
-        Solution s(instance_, chromosome);
+        Solution s(instance_, vector);
 
         if (!s.isFeasible()) {
             return std::numeric_limits<BRKGA::fitness_t>::infinity();

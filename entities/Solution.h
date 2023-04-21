@@ -18,6 +18,7 @@ namespace dferone::safe_set {
         [[nodiscard]] double getCost() const;
         [[nodiscard]] bool isFeasible() const;
         [[nodiscard]] std::set<uint> getNodes() const;
+        void swap(Graph::Node node);
 
     private:
         const Instance &instance_;
