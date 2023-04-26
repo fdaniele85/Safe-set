@@ -12,13 +12,13 @@
 namespace dferone::safe_set {
     using namespace std;
 
-    Instance::Instance(const string &filename) : costs_(g_, 0.0) {
-        if (!initialize1(filename)) {
-            initialize2(filename);
+    Instance::Instance(const string &filename, bool weighted) : costs_(g_, 0.0) {
+        if (!initialize1(filename, weighted)) {
+            initialize2(filename, weighted);
         }
     }
 
-    bool Instance::initialize1(const std::string &filename) {
+    bool Instance::initialize1(const std::string &filename, bool weighted) {
         try {
             ifstream infile(filename);
             uint s, t;
@@ -39,6 +39,9 @@ namespace dferone::safe_set {
             }
             for (uint i = 0; i < number_of_nodes_; ++i) {
                 infile >> cost;
+                if (!weighted) {
+                    cost = 1;
+                }
                 costs_[g_.nodeFromId(i)] = cost;
             }
         }
@@ -48,7 +51,7 @@ namespace dferone::safe_set {
         return true;
     }
 
-    bool Instance::initialize2(const std::string &filename) {
+    bool Instance::initialize2(const std::string &filename, bool weighted) {
             ifstream infile(filename);
             std::string line;
         char temp;
@@ -77,6 +80,9 @@ namespace dferone::safe_set {
                 std::getline(infile, line);
                 std::istringstream iss(line);
                 iss >> s >> temp >> cost;
+                if (!weighted) {
+                    cost = 1;
+                }
                 costs_[g_.nodeFromId(i)] = cost;
             }
 

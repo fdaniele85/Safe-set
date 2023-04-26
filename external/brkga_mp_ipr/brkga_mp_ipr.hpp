@@ -2780,6 +2780,10 @@ void BRKGA_MP_IPR<Decoder>::directPathRelink(
                 times_up = true;
         }
 
+        if (remaining_blocks.empty()) {
+            break;
+        }
+
         // Locate the best candidate.
         std::size_t best_index = 0;
         std::size_t best_block_index = 0;
@@ -2813,7 +2817,7 @@ void BRKGA_MP_IPR<Decoder>::directPathRelink(
         // Restore original keys and copy the block of keys for all future
         // candidates. The last candidate will not be used.
         it_block_idx = remaining_blocks.begin();
-        for(std::size_t i = 0; i + 1 < remaining_blocks.size();
+        for(std::size_t i = 0; i < remaining_blocks.size() - 1;
             ++i, ++it_block_idx) {
 
             auto block_base = (*it_block_idx) * block_size;

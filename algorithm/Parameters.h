@@ -19,6 +19,7 @@ namespace dferone::safe_set {
         unsigned int populations;
         unsigned int pr_iterations;
         unsigned int block_size;
+        bool weigthed;
 
         Parameters(int argc, char *argv[]);
     };

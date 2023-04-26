@@ -14,7 +14,7 @@ namespace dferone::safe_set {
 
     class Instance {
     public:
-        explicit Instance(const std::string &filename);
+        explicit Instance(const std::string &filename, bool weighted);
 
         const Graph &getGraph() const;
 
@@ -33,8 +33,8 @@ namespace dferone::safe_set {
         Graph g_;
         Graph::NodeMap<double> costs_;
         boost::numeric::ublas::symmetric_matrix<bool, boost::numeric::ublas::lower> edges_;
-        bool initialize1(const std::string &filename);
-        bool initialize2(const std::string &filename);
+        bool initialize1(const std::string &filename, bool weighted);
+        bool initialize2(const std::string &filename, bool weighted);
     };
 
 }
