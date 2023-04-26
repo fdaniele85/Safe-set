@@ -39,7 +39,6 @@ int main(int argc, char *argv[]) {
 //    }
 
     dferone::safe_set::Parameters par(argc, argv);
-    LOG(INFO) << "Threads: " << par.threads;
     configureLogging(par.log_file);
     std::ostringstream ss;
     for (int i = 0; i < argc; ++i) {
