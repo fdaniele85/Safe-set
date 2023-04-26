@@ -2,6 +2,7 @@
 
 #include "easylogging++.h"
 #include <docopt.h>
+#include <thread>
 
 namespace dferone::safe_set {
     Parameters::Parameters(int argc, char *argv[]) {
@@ -50,6 +51,9 @@ namespace dferone::safe_set {
         input_file = args["FILE"].asString();
         seed = args["--seed"].asLong();
         threads = args["--threads"].asLong();
+        if (threads > 1) {
+            threads = std::max(threads, std::thread::hardware_concurrency() - 1);
+        }
         population_size = args["--population_size"].asLong();
         elite_parents = args["--elite-parents"].asLong();
         parents = args["--parents"].asLong();
