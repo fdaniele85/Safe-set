@@ -134,4 +134,41 @@ namespace dferone::safe_set {
 
 
     }
+
+    Graph::Node Solution::getAdjacentNode() const {
+        const auto &g = instance_.getGraph();
+        Graph::Node best = lemon::INVALID;
+        uint best_count = 0;
+
+        auto getUnselectedNodes = [this, &g](Graph::Edge edge) { return (selected_nodes_[g.u(edge)] ? g.v(edge) : g.u(edge)); };
+
+        for (auto node : cut_ | std::views::transform(getUnselectedNodes)) {
+            uint count = 0;
+            for (Graph::IncEdgeIt e(g, node); e != lemon::INVALID; ++e) {
+                if (selected_edges_[e]) {
+                    ++count;
+                }
+            }
+            if (count > best_count) {
+                best_count = count;
+                best = node;
+            }
+        }
+
+        return best;
+    }
+
+    std::pair<uint, uint> Solution::countComponents() const {
+        std::set<int> in, out;
+        const auto &g = instance_.getGraph();
+        for (auto node : dferone::ranges::nodes(g)) {
+            if (selected_nodes_[node]) {
+                in.insert(components_[node]);
+            } else {
+                out.insert(components_[node]);
+            }
+        }
+
+        return std::make_pair(in.size(), out.size());
+    }
 } // dferone::safe_set

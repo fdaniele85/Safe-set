@@ -26,7 +26,7 @@ namespace dferone::safe_set {
         --populations <populations>             Number of populations [default: 2]
         --pr-iterations <arg>                   Number of iterations between Path-Relinking [default: 50]
         --block-size <arg>                      Block size for Path-Relinking [default: 1]
-        --weighted                              The instances are weighted
+        --unweighted                            The instances are not weighted
 
     Required at least one of:
         --max-iterations <max_iterations>           Maximum number of iterations
@@ -56,6 +56,7 @@ namespace dferone::safe_set {
         populations = args["--populations"].asLong();
         pr_iterations = args["--pr-iterations"].asLong();
         block_size = args["--block-size"].asLong();
+        weigthed = !(args["--unweighted"].asBool());
 
         if (args["--max-iterations"].asStringList().size() > 0) {
             max_iterations = std::stoi(args["--max-iterations"].asStringList()[0]);

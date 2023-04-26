@@ -99,15 +99,20 @@ namespace dferone::safe_set {
         }
         t.stop();
 
+
         js["time"] = nlohmann::json::object();
         js["time"]["wall"] = t.realTime();
         js["time"]["system"] = t.systemTime();
         js["time"]["user"] = t.userTime();
         js["solution"] = nlohmann::json::object();
         Solution s(instance_, algorithm.getBestChromosome());
+        auto p = s.countComponents();
+        LOG(INFO) << "<" << p.first << ", " << p.second << ">";
         js["solution"]["nodes"] = s.getNodes();
         js["solution"]["cost"] = algorithm.getBestFitness();
         js["incumbents"] = incumbents;
+
+        LOG(INFO) << "Total: " << decoder_.total_ << ", ls: " << decoder_.ls_ << ", repair: " << decoder_.infinity_;
 
         return js;
     }

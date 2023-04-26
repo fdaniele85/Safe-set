@@ -45,12 +45,12 @@ int main(int argc, char *argv[]) {
         ss << argv[i] << ' ';
     }
     LOG(INFO) << ss.str();
-    dferone::safe_set::Instance instance(par.input_file, true);
+    dferone::safe_set::Instance instance(par.input_file, par.weigthed);
 
     dferone::safe_set::BRKGA brkga(instance, par);
     auto ret = brkga.solve();
     std::cout << ret << '\n';
-    LOG(INFO) << ret.dump(2);
+    LOG(INFO) << "Final cost " << ret["solution"]["cost"] << " in " << ret["time"]["wall"] << " seconds";
 
     return 0;
 }
