@@ -20,6 +20,7 @@ namespace dferone::safe_set {
         unsigned int pr_iterations;
         unsigned int block_size;
         bool weigthed;
+        std::string algorithm;
 
         Parameters(int argc, char *argv[]);
     };

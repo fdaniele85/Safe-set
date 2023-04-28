@@ -9,18 +9,26 @@
 #include "Instance.h"
 #include <lemon/unionfind.h>
 #include <set>
+#include <json.hpp>
 
 namespace dferone::safe_set {
 
     class Solution {
     public:
         explicit Solution(const Instance &instance, const BRKGA::Chromosome &chromosome);
+        explicit Solution(const Instance &instance);
         [[nodiscard]] double getCost() const;
         [[nodiscard]] bool isFeasible() const;
         [[nodiscard]] std::set<uint> getNodes() const;
         void swap(Graph::Node node);
+        void swap(uint node) {
+            swap(instance_.getGraph().nodeFromId(node));
+        }
         [[nodiscard]] Graph::Node getAdjacentNode() const;
         std::pair<uint, uint> countComponents() const;
+        Solution &operator=(const Solution &other);
+        Solution(const Solution &other);
+        double getDistance() const { return getCost(); }
 
     private:
         const Instance &instance_;
@@ -32,5 +40,13 @@ namespace dferone::safe_set {
         std::set<Graph::Edge> cut_;
         bool is_feasible_;
     };
+
+    inline void to_json(nlohmann::json &js, const Solution &ms) {
+        js["cost"] = ms.getCost();
+        js["nodes"] = ms.getNodes();
+        js["feasible"] = ms.isFeasible();
+        js["components"] = ms.countComponents();
+    }
+
 
 } // dferone::safe_set

@@ -62,7 +62,16 @@ namespace dferone::safe_set {
         }
     }
 
-    double Solution::getCost() const {
+    Solution::Solution(const Instance &instance) : instance_(instance),
+                                                                                        selected_nodes_(
+                                                                                                instance.getGraph(),
+                                                                                                false), selected_edges_(
+                    instance.getGraph(), false),
+                                                                                        components_(
+                                                                                                instance.getGraph()), is_feasible_(false) {
+    }
+
+        double Solution::getCost() const {
         if (is_feasible_) {
             return cost_;
         }
@@ -171,4 +180,35 @@ namespace dferone::safe_set {
 
         return std::make_pair(in.size(), out.size());
     }
+
+    Solution &Solution::operator=(const Solution &other) {
+        for (auto node : dferone::ranges::nodes(instance_.getGraph())) {
+            selected_nodes_[node] = other.selected_nodes_[node];
+            components_[node] = other.components_[node];
+        }
+        for (auto edge : dferone::ranges::edges(instance_.getGraph())) {
+            selected_edges_[edge] = other.selected_edges_[edge];
+        }
+        components_weight_ = other.components_weight_;
+        cost_ = other.cost_;
+        cut_ = other.cut_;
+        is_feasible_ = other.is_feasible_;
+        return *this;
+    }
+
+    Solution::Solution(const Solution &other) : instance_(other.instance_), selected_nodes_(instance_.getGraph()),
+                                                selected_edges_(instance_.getGraph()), components_(instance_.getGraph()) {
+        for (auto node : dferone::ranges::nodes(instance_.getGraph())) {
+            selected_nodes_[node] = other.selected_nodes_[node];
+            components_[node] = other.components_[node];
+        }
+        for (auto edge : dferone::ranges::edges(instance_.getGraph())) {
+            selected_edges_[edge] = other.selected_edges_[edge];
+        }
+        components_weight_ = other.components_weight_;
+        cost_ = other.cost_;
+        cut_ = other.cut_;
+        is_feasible_ = other.is_feasible_;
+    }
+
 } // dferone::safe_set

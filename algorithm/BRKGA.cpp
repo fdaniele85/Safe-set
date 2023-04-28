@@ -41,7 +41,9 @@ namespace dferone::safe_set {
         std::vector<Incumbent> incumbents;
         auto best_cost = std::numeric_limits<double>::infinity();
         lemon::Timer t(true);
+        LOG(INFO) << "Initializing...";
         algorithm.initialize();
+        LOG(INFO) << "Done";
         if (algorithm.getBestFitness() < best_cost) {
             best_cost = algorithm.getBestFitness();
             incumbents.emplace_back(best_cost, t.realTime());
@@ -104,12 +106,10 @@ namespace dferone::safe_set {
         js["time"]["wall"] = t.realTime();
         js["time"]["system"] = t.systemTime();
         js["time"]["user"] = t.userTime();
-        js["solution"] = nlohmann::json::object();
         Solution s(instance_, algorithm.getBestChromosome());
         auto p = s.countComponents();
         LOG(INFO) << "<" << p.first << ", " << p.second << ">";
-        js["solution"]["nodes"] = s.getNodes();
-        js["solution"]["cost"] = algorithm.getBestFitness();
+        js["solution"] = s;
         js["incumbents"] = incumbents;
 
         LOG(INFO) << "Total: " << decoder_.total_ << ", ls: " << decoder_.ls_ << ", repair: " << decoder_.infinity_;
