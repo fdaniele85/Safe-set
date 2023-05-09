@@ -51,10 +51,10 @@ public:
 	 *
 	 *  @param  instance The problem instance_.
 	 */
-	PALNS(const ProblemInstance& instance) :
+	PALNS(const ProblemInstance& instance, uint seed) :
 			problem_instance(instance), best_solution(instance), current_solution(
 					instance), initial_solution(instance), acceptance_criterion(
-					nullptr), algorithm_visitor(nullptr) {
+					nullptr), algorithm_visitor(nullptr), general_mt(seed) {
 	}
 
 	/*! @brief  Given a pointer to a destroy method and a string to describe it,
@@ -218,16 +218,11 @@ public:
 			InitialSolutionCreator<Solution, ProblemInstance>* initial_solution_generator,
 			std::uint32_t retries, std::uint32_t num_threads,
 			Parameters parameters = Parameters()) {
-		std::mt19937::result_type random_data[std::mt19937::state_size];
-		std::random_device source;
-		std::generate(std::begin(random_data), std::end(random_data),
-				std::ref(source));
-		std::seed_seq seeds(std::begin(random_data), std::end(random_data));
-		std::mt19937 mt(seeds);
+
 
 		return repeat_solver(
 				initial_solution_generator->create_initial_solution(
-						problem_instance, mt), retries, num_threads, parameters);
+						problem_instance, general_mt), retries, num_threads, parameters);
 	}
 
 private:
@@ -241,11 +236,16 @@ private:
 					"Cannot start PALNS without an acceptance criterion!");
 		}
 
+        std::mt19937::result_type random_data[std::mt19937::state_size];
 		// Generate random seed for this thread
-		std::mt19937::result_type random_data[std::mt19937::state_size];
-		std::iota(std::begin(random_data), std::end(random_data), thread_id);
-		std::seed_seq seeds(std::begin(random_data), std::end(random_data));
-		std::mt19937 mt = std::mt19937(seeds);
+        {
+            std::lock_guard<std::mutex> _(general_mt_mtx);
+            for (uint i = 0; i < std::mt19937::state_size; ++i) {
+                random_data[i] = general_mt();
+            }
+        }
+        std::seed_seq seeds(std::begin(random_data), std::end(random_data));
+        std::mt19937 mt(seeds);
 
 		// Local copies of destroy and repair methods
 		std::vector<std::unique_ptr<DestroyMethod<Solution>>> loc_destroy_methods;
@@ -921,7 +921,14 @@ private:
 		// How many iterations to perform in the normal run?
 		max_iters = params.max_iters;
 
-		// Create the data to be used to calibrate the acceptance criterion
+        if (max_iters == 0) {
+            auto elapsed = std::chrono::duration_cast<std::chrono::duration<double>>(
+                    std::chrono::high_resolution_clock::now() - start_time).count();
+            max_iters = 2 * num_iter * params.max_seconds / elapsed;
+            params.max_iters = max_iters;
+        }
+
+        // Create the data to be used to calibrate the acceptance criterion
 		CalibrationData calibration_data(current_obj, instance_size, max_iters);
 
 		// Perform the calibration!
@@ -1018,9 +1025,12 @@ private:
 	 *          Can be nullptr. */
 	std::unique_ptr<AlgorithmVisitor<Solution>> algorithm_visitor;
 
-	// ----- Mutexes -----
+    /*! @brief General number generator */
+    std::mt19937 general_mt;
 
-	/*! @brief Mutex on the current solution. */
+// ----- Mutexes -----
+
+/*! @brief Mutex on the current solution. */
 	std::mutex current_solution_mtx;
 
 	/*! @brief Mutex on the best solution (so far). */
@@ -1037,6 +1047,9 @@ private:
 
 	/*! @brief Mutex on the destroy/repair methods. */
 	std::mutex destroy_repair_mtx;
+
+    /*! @brief Mutex on general number generator */
+    std::mutex general_mt_mtx;
 
 	// ----- Shared constants. These must not be changed while PALNS is running. -----
 

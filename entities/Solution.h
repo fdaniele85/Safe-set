@@ -10,6 +10,7 @@
 #include <lemon/unionfind.h>
 #include <set>
 #include <json.hpp>
+#include <ranges>
 
 namespace dferone::safe_set {
 
@@ -19,16 +20,32 @@ namespace dferone::safe_set {
         explicit Solution(const Instance &instance);
         [[nodiscard]] double getCost() const;
         [[nodiscard]] bool isFeasible() const;
+
+        const Instance &getInstance() const;
+
         [[nodiscard]] std::set<uint> getNodes() const;
         void swap(Graph::Node node);
         void swap(uint node) {
             swap(instance_.getGraph().nodeFromId(node));
         }
         [[nodiscard]] Graph::Node getAdjacentNode() const;
-        std::pair<uint, uint> countComponents() const;
+        [[nodiscard]] std::pair<uint, uint> countComponents() const;
         Solution &operator=(const Solution &other);
         Solution(const Solution &other);
-        double getDistance() const { return getCost(); }
+        [[nodiscard]] double getDistance() const { return getCost(); }
+
+        [[nodiscard]] auto getAdjacentNodes() const {
+            const auto &g = instance_.getGraph();
+
+            auto getUnselectedNodes = [this, &g](Graph::Edge edge) {
+                return (selected_nodes_[g.u(edge)] ? g.v(edge) : g.u(edge));
+            };
+
+            return cut_ | std::views::transform(getUnselectedNodes);
+        }
+
+        bool isSelected(Graph::Edge edge) const;
+        bool isSelected(Graph::Node node) const;
 
     private:
         const Instance &instance_;

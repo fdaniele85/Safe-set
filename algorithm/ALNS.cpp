@@ -7,24 +7,25 @@
 #include <random>
 #include <mlpalns/PALNS.h>
 #include "repair/GreedyAddition.h"
-#include "repair/GreedyOnWeight.h"
 #include "destroy/RandomRemove.h"
 #include <lemon/time_measure.h>
 #include "../entities/Incumbent.h"
 #include "IncumbentUpdater.h"
+#include "repair/LS.h"
 
 namespace dferone::safe_set {
 
     nlohmann::json ALNS::solve() {
         std::mt19937 mt(parameters_.seed);
 
-        mlpalns::PALNS<Instance, Solution> alns(instance_);
+        mlpalns::PALNS<Instance, Solution> alns(instance_, parameters_.seed);
 
-        GreedyAddition gi(instance_);
-        GreedyOnWeight gow(instance_);
+        GreedyAddition gi(instance_, GreedyCriterion::k_numberOfEdges, 0.1);
+        GreedyAddition gow(instance_, GreedyCriterion::k_cost, 0.1);
         RandomRemove rr1(instance_, 0.25);
         RandomRemove rr2(instance_, 0.5);
         RandomRemove rr3(instance_, 0.1);
+        RandomRemove rr4(instance_, 0.75);
 
         alns.add_repair_method(gi, "Greedy Insertion");
         alns.add_repair_method(gow, "GreedyOnWeight");
@@ -32,6 +33,7 @@ namespace dferone::safe_set {
         alns.add_destroy_method(rr1, "rr1");
         alns.add_destroy_method(rr2, "rr2");
         alns.add_destroy_method(rr3, "rr3");
+        alns.add_destroy_method(rr4, "rr4");
 
 
         mlpalns::Parameters internal_parameters;
@@ -44,7 +46,7 @@ namespace dferone::safe_set {
 
         std::unique_ptr<Solution> internal_best { nullptr };
         std::vector<Incumbent> incumbents;
-        std::unique_ptr<mlpalns::AlgorithmVisitor<Solution>> visitor = std::make_unique<IncumbentUpdater>(incumbents, timer, internal_best);
+        std::unique_ptr<mlpalns::AlgorithmVisitor<Solution>> visitor = std::make_unique<IncumbentUpdater>(instance_, incumbents, timer, internal_best);
         alns.set_algorithm_visitor(visitor);
 
         LOG(INFO) << "PRima della costruzione";
@@ -70,7 +72,7 @@ namespace dferone::safe_set {
             internal_parameters.max_iters = parameters_.max_iterations;
         }
         else {
-            internal_parameters.max_iters = std::numeric_limits<std::uint32_t>::max();
+            internal_parameters.max_iters = 0;
         }
 
         if (parameters_.max_iterations_wi > 0) {
@@ -104,6 +106,9 @@ namespace dferone::safe_set {
                 final = *internal_best;
             }
         }
+
+        LS ls(instance_);
+        ls.repair_solution(final, mt);
 
 //#ifndef NDEBUG
 //	final.inspect();

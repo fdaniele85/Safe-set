@@ -11,7 +11,7 @@ namespace dferone::safe_set {
 
 class IncumbentUpdater: public mlpalns::AlgorithmVisitor<Solution> {
 public:
-	IncumbentUpdater(std::vector<Incumbent> &incumbents, lemon::Timer &timer, std::unique_ptr<Solution> &best_solution);
+	IncumbentUpdater(const Instance &instance, std::vector<Incumbent> &incumbents, lemon::Timer &timer, std::unique_ptr<Solution> &best_solution);
 	virtual ~IncumbentUpdater();
 
     virtual void on_algorithm_start(std::vector<mlpalns::DestroyMethod<Solution>*>& destroy, std::vector<mlpalns::RepairMethod<Solution>*>& repair,
@@ -25,7 +25,8 @@ public:
 
 
 private:
-	std::vector<Incumbent> &incumbents_;
+    const Instance &instance_;
+    std::vector<Incumbent> &incumbents_;
 	lemon::Timer &timer_;
 	std::mutex mutex_;
 	std::unique_ptr<Solution> &best_solution_;

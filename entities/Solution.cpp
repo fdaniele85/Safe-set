@@ -211,4 +211,16 @@ namespace dferone::safe_set {
         is_feasible_ = other.is_feasible_;
     }
 
+    const Instance &Solution::getInstance() const {
+        return instance_;
+    }
+
+    bool Solution::isSelected(Graph::Edge edge) const {
+        return selected_edges_[edge];
+    }
+
+    bool Solution::isSelected(Graph::Node node) const {
+        return selected_nodes_[node];
+    }
+
 } // dferone::safe_set
