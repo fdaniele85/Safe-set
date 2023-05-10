@@ -12,6 +12,10 @@ namespace dferone::safe_set {
 
     using Graph = lemon::SmartGraph;
 
+    enum class GreedyCriterion {
+        k_numberOfEdges, k_cost
+    };
+
     class Instance {
     public:
         explicit Instance(const std::string &filename, bool weighted);

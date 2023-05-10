@@ -11,6 +11,7 @@
 #include <set>
 #include <json.hpp>
 #include <ranges>
+#include <containers/FiniteSet.h>
 
 namespace dferone::safe_set {
 
@@ -23,7 +24,7 @@ namespace dferone::safe_set {
 
         const Instance &getInstance() const;
 
-        [[nodiscard]] std::set<uint> getNodes() const;
+        [[nodiscard]] const dferone::containers::FiniteSet<uint> &getNodes() const;
         void swap(Graph::Node node);
         void swap(uint node) {
             swap(instance_.getGraph().nodeFromId(node));
@@ -44,8 +45,10 @@ namespace dferone::safe_set {
             return cut_ | std::views::transform(getUnselectedNodes);
         }
 
-        bool isSelected(Graph::Edge edge) const;
-        bool isSelected(Graph::Node node) const;
+        [[nodiscard]] bool isSelected(Graph::Edge edge) const;
+        [[nodiscard]] bool isSelected(Graph::Node node) const;
+        [[nodiscard]] uint countSelectedInEdges(uint node) const;
+        [[nodiscard]] uint countSelectedInEdges(Graph::Node node) const;
 
     private:
         const Instance &instance_;
@@ -56,11 +59,15 @@ namespace dferone::safe_set {
         double cost_ { 0.0 };
         std::set<Graph::Edge> cut_;
         bool is_feasible_;
+        dferone::containers::FiniteSet<uint> selected_nodes_fs_;
     };
 
     inline void to_json(nlohmann::json &js, const Solution &ms) {
         js["cost"] = ms.getCost();
-        js["nodes"] = ms.getNodes();
+        js["nodes"] = nlohmann::json::array();
+        for (auto n : ms.getNodes()) {
+            js["nodes"].push_back(n);
+        }
         js["feasible"] = ms.isFeasible();
         js["components"] = ms.countComponents();
     }

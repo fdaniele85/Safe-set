@@ -8,10 +8,11 @@
 #include <mlpalns/PALNS.h>
 #include "repair/GreedyAddition.h"
 #include "destroy/RandomRemove.h"
+#include "destroy/BombRemoval.h"
+#include "destroy/GreedyRemoval.h"
 #include <lemon/time_measure.h>
 #include "../entities/Incumbent.h"
 #include "IncumbentUpdater.h"
-#include "repair/LS.h"
 
 namespace dferone::safe_set {
 
@@ -22,10 +23,12 @@ namespace dferone::safe_set {
 
         GreedyAddition gi(instance_, GreedyCriterion::k_numberOfEdges, 0.1);
         GreedyAddition gow(instance_, GreedyCriterion::k_cost, 0.1);
+        GreedyRemoval gr(instance_, 0.25, GreedyCriterion::k_numberOfEdges, 0.1);
+        GreedyRemoval grow(instance_, 0.25, GreedyCriterion::k_cost, 0.1);
         RandomRemove rr1(instance_, 0.25);
         RandomRemove rr2(instance_, 0.5);
         RandomRemove rr3(instance_, 0.1);
-        RandomRemove rr4(instance_, 0.75);
+        BombRemoval br(instance_, 2);
 
         alns.add_repair_method(gi, "Greedy Insertion");
         alns.add_repair_method(gow, "GreedyOnWeight");
@@ -33,7 +36,9 @@ namespace dferone::safe_set {
         alns.add_destroy_method(rr1, "rr1");
         alns.add_destroy_method(rr2, "rr2");
         alns.add_destroy_method(rr3, "rr3");
-        alns.add_destroy_method(rr4, "rr4");
+        alns.add_destroy_method(br, "Bomb Removal");
+        alns.add_destroy_method(gr, "Greedy Removal");
+        alns.add_destroy_method(grow, "Greedy Removal On Weight");
 
 
         mlpalns::Parameters internal_parameters;
@@ -106,9 +111,6 @@ namespace dferone::safe_set {
                 final = *internal_best;
             }
         }
-
-        LS ls(instance_);
-        ls.repair_solution(final, mt);
 
 //#ifndef NDEBUG
 //	final.inspect();

@@ -12,9 +12,6 @@
 namespace dferone::safe_set {
 
     using InsertionPair = std::pair<Graph::Node, double>;
-    enum class GreedyCriterion {
-        k_numberOfEdges, k_cost
-    };
 
     class BestKInsertionFinder {
     public:
@@ -25,7 +22,7 @@ namespace dferone::safe_set {
         [[nodiscard]] std::vector<std::unique_ptr<InsertionPair>>
         find(const Solution &sol) const;
 
-        [[nodiscard]] double getRegret(const std::vector<std::unique_ptr<InsertionPair>> &vec) const;
+        //[[nodiscard]] double getRegret(const std::vector<std::unique_ptr<InsertionPair>> &vec) const;
 
 
     private:
@@ -33,6 +30,8 @@ namespace dferone::safe_set {
         GreedyCriterion criterion_;
 
         void add(std::vector<std::unique_ptr<InsertionPair>> &vec, Graph::Node node, double s) const;
+
+        double getScore(const Solution &sol, Graph::Node node) const;
     };
 
 } /* namespace dferone */

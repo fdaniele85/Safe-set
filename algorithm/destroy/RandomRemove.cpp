@@ -17,7 +17,7 @@ namespace dferone::safe_set {
             auto node_id = *dferone::random::selectRandom(nodes, mt);
             auto node = instance_.getGraph().nodeFromId(node_id);
             sol.swap(node);
-            nodes.erase(node_id);
+            nodes.remove(node_id);
             --to_remove;
         }
     }
