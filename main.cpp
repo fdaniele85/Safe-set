@@ -2,9 +2,10 @@
 
 #include "entities/Instance.h"
 #include <easylogging++.h>
-#include "algorithm/Decoder.h"
+#include "algorithm/ALNS.h"
 #include "algorithm/Parameters.h"
 #include "algorithm/BRKGA.h"
+#include <sstream>
 
 INITIALIZE_EASYLOGGINGPP
 
@@ -38,6 +39,7 @@ int main(int argc, char *argv[]) {
 //        std::cout << arg.first <<  "->" << arg.second << std::endl;
 //    }
 
+
     dferone::safe_set::Parameters par(argc, argv);
     configureLogging(par.log_file);
     std::ostringstream ss;
@@ -47,10 +49,17 @@ int main(int argc, char *argv[]) {
     LOG(INFO) << ss.str();
     dferone::safe_set::Instance instance(par.input_file, par.weigthed);
 
-    dferone::safe_set::BRKGA brkga(instance, par);
-    auto ret = brkga.solve();
-    std::cout << ret << '\n';
-    LOG(INFO) << "Final cost " << ret["solution"]["cost"] << " in " << ret["time"]["wall"] << " seconds";
+    if (par.algorithm == "brkga") {
+        dferone::safe_set::BRKGA brkga(instance, par);
+        auto ret = brkga.solve();
+        std::cout << ret << '\n';
+        LOG(INFO) << "Final cost " << ret["solution"]["cost"] << " in " << ret["time"]["wall"] << " seconds";
+    } else {
+        dferone::safe_set::ALNS alns(instance, par);
+        auto ret = alns.solve();
+        std::cout << ret << '\n';
+        LOG(INFO) << "Final cost " << ret["solution"]["cost"] << " in " << ret["time"]["wall"] << " seconds";
+    };
 
     return 0;
 }

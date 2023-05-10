@@ -10,7 +10,7 @@ include(FetchContent)
 FetchContent_Declare(
         dferone
         GIT_REPOSITORY https://github.com/fdaniele85/dferone
-        GIT_TAG v1.1.0
+        GIT_TAG v1.3.0
 )
 FetchContent_MakeAvailable(dferone)
 
@@ -18,7 +18,7 @@ add_compile_definitions(ELPP_NO_DEFAULT_LOG_FILE IL_STD)
 
 find_package(docopt COMPONENTS CXX REQUIRED)
 
-add_executable(safe_set main.cpp entities/Instance.cpp algorithm/Decoder.cpp algorithm/Parameters.cpp algorithm/BRKGA.cpp algorithm/BRKGA.h entities/Solution.cpp)
+add_executable(safe_set main.cpp entities/Instance.cpp algorithm/Decoder.cpp algorithm/Parameters.cpp algorithm/BRKGA.cpp algorithm/BRKGA.h entities/Solution.cpp algorithm/ALNS.cpp algorithm/ALNS.h algorithm/destroy/RandomRemove.cpp algorithm/repair/GreedyAddition.cpp algorithm/IncumbentUpdater.cpp algorithm/repair/BestKInsertionFinder.cpp algorithm/repair/LS.cpp algorithm/repair/LS.h algorithm/destroy/BombRemoval.cpp algorithm/destroy/GreedyRemoval.cpp algorithm/destroy/GreedyRemoval.h algorithm/destroy/BestKRemoveFinder.cpp)
 target_include_directories(safe_set PRIVATE external ${dferone_SOURCE_DIR} ${DOCOPT_INCLUDE_DIRS})
 
 

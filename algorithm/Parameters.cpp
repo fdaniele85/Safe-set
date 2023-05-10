@@ -27,6 +27,7 @@ namespace dferone::safe_set {
         --pr-iterations <arg>                   Number of iterations between Path-Relinking [default: 50]
         --block-size <arg>                      Block size for Path-Relinking [default: 1]
         --unweighted                            The instances are not weighted
+        -a <algorithm>, --alg <algorithm>       Algorithm [default: brkga].
 
     Required at least one of:
         --max-iterations <max_iterations>           Maximum number of iterations
@@ -57,6 +58,7 @@ namespace dferone::safe_set {
         pr_iterations = args["--pr-iterations"].asLong();
         block_size = args["--block-size"].asLong();
         weigthed = !(args["--unweighted"].asBool());
+        algorithm = args["--alg"].asString();
 
         if (args["--max-iterations"].asStringList().size() > 0) {
             max_iterations = std::stoi(args["--max-iterations"].asStringList()[0]);

@@ -15,7 +15,9 @@ namespace dferone::safe_set {
                                                                                                 false), selected_edges_(
                     instance.getGraph(), false),
                                                                                         components_(
-                                                                                                instance.getGraph()) {
+                                                                                                instance.getGraph()),
+                                                                                        selected_nodes_fs_(
+                                                                                                instance.getNumberOfNodes()) {
         is_feasible_ = false;
 
         const auto &graph = instance_.getGraph();
@@ -24,6 +26,7 @@ namespace dferone::safe_set {
 
             if (chromosome[i] <= 0.5) {
                 selected_nodes_[node] = true;
+                selected_nodes_fs_.add(i);
                 cost_ += instance_.getCost(node);
                 is_feasible_ = true;
             }
@@ -62,6 +65,16 @@ namespace dferone::safe_set {
         }
     }
 
+    Solution::Solution(const Instance &instance) : instance_(instance),
+                                                   selected_nodes_(
+                                                           instance.getGraph(),
+                                                           false), selected_edges_(
+                    instance.getGraph(), false),
+                                                   components_(
+                                                           instance.getGraph()), is_feasible_(false),
+                                                   selected_nodes_fs_(instance.getNumberOfNodes()) {
+    }
+
     double Solution::getCost() const {
         if (is_feasible_) {
             return cost_;
@@ -74,23 +87,18 @@ namespace dferone::safe_set {
         return is_feasible_;
     }
 
-    std::set<uint> Solution::getNodes() const {
-        const auto &g = instance_.getGraph();
-        std::set<uint> ret;
-        for (auto node: dferone::ranges::nodes(g)) {
-            if (selected_nodes_[node]) {
-                ret.insert(g.id(node));
-            }
-        }
-        return ret;
+    const dferone::containers::FiniteSet<uint> &Solution::getNodes() const {
+        return selected_nodes_fs_;
     }
 
     void Solution::swap(Graph::Node node) {
         const auto &g = instance_.getGraph();
         selected_nodes_[node] = !selected_nodes_[node];
         if (selected_nodes_[node]) {
+            selected_nodes_fs_.add(g.id(node));
             cost_ += instance_.getCost(node);
         } else {
+            selected_nodes_fs_.remove(g.id(node));
             cost_ -= instance_.getCost(node);
         }
 
@@ -140,9 +148,11 @@ namespace dferone::safe_set {
         Graph::Node best = lemon::INVALID;
         uint best_count = 0;
 
-        auto getUnselectedNodes = [this, &g](Graph::Edge edge) { return (selected_nodes_[g.u(edge)] ? g.v(edge) : g.u(edge)); };
+        auto getUnselectedNodes = [this, &g](Graph::Edge edge) {
+            return (selected_nodes_[g.u(edge)] ? g.v(edge) : g.u(edge));
+        };
 
-        for (auto node : cut_ | std::views::transform(getUnselectedNodes)) {
+        for (auto node: cut_ | std::views::transform(getUnselectedNodes)) {
             uint count = 0;
             for (Graph::IncEdgeIt e(g, node); e != lemon::INVALID; ++e) {
                 if (selected_edges_[e]) {
@@ -161,7 +171,7 @@ namespace dferone::safe_set {
     std::pair<uint, uint> Solution::countComponents() const {
         std::set<int> in, out;
         const auto &g = instance_.getGraph();
-        for (auto node : dferone::ranges::nodes(g)) {
+        for (auto node: dferone::ranges::nodes(g)) {
             if (selected_nodes_[node]) {
                 in.insert(components_[node]);
             } else {
@@ -171,4 +181,64 @@ namespace dferone::safe_set {
 
         return std::make_pair(in.size(), out.size());
     }
+
+    Solution &Solution::operator=(const Solution &other) {
+        for (auto node: dferone::ranges::nodes(instance_.getGraph())) {
+            selected_nodes_[node] = other.selected_nodes_[node];
+            components_[node] = other.components_[node];
+        }
+        for (auto edge: dferone::ranges::edges(instance_.getGraph())) {
+            selected_edges_[edge] = other.selected_edges_[edge];
+        }
+        components_weight_ = other.components_weight_;
+        cost_ = other.cost_;
+        cut_ = other.cut_;
+        is_feasible_ = other.is_feasible_;
+        selected_nodes_fs_ = other.selected_nodes_fs_;
+        return *this;
+    }
+
+    Solution::Solution(const Solution &other) : instance_(other.instance_), selected_nodes_(instance_.getGraph()),
+                                                selected_edges_(instance_.getGraph()),
+                                                components_(instance_.getGraph()), selected_nodes_fs_(instance_.getNumberOfNodes()) {
+        for (auto node: dferone::ranges::nodes(instance_.getGraph())) {
+            selected_nodes_[node] = other.selected_nodes_[node];
+            components_[node] = other.components_[node];
+        }
+        for (auto edge: dferone::ranges::edges(instance_.getGraph())) {
+            selected_edges_[edge] = other.selected_edges_[edge];
+        }
+        components_weight_ = other.components_weight_;
+        cost_ = other.cost_;
+        cut_ = other.cut_;
+        is_feasible_ = other.is_feasible_;
+        selected_nodes_fs_ = other.selected_nodes_fs_;
+    }
+
+    const Instance &Solution::getInstance() const {
+        return instance_;
+    }
+
+    bool Solution::isSelected(Graph::Edge edge) const {
+        return selected_edges_[edge];
+    }
+
+    bool Solution::isSelected(Graph::Node node) const {
+        return selected_nodes_[node];
+    }
+
+    uint Solution::countSelectedInEdges(Graph::Node node) const {
+        uint count = 0;
+        for (Graph::IncEdgeIt e(instance_.getGraph(), node); e != lemon::INVALID; ++e) {
+            if (isSelected(e)) {
+                ++count;
+            }
+        }
+        return count;
+    }
+
+    uint Solution::countSelectedInEdges(uint node) const {
+        return countSelectedInEdges(instance_.getGraph().nodeFromId(node));
+    }
+
 } // dferone::safe_set

@@ -29,6 +29,7 @@ namespace dferone::safe_set {
             ++total_;
         };
         if (!s.isFeasible()) {
+            return std::numeric_limits<double>::infinity();
             repair(chromosome, s);
         }
 
