@@ -33,6 +33,20 @@ inline void configureLogging(const std::string &log_file) {
     el::Loggers::reconfigureLogger("default", conf);
 }
 
+void exactSolving(dferone::safe_set::Solution &sol, uint index, double target) {
+    if (index < sol.getInstance().getNumberOfNodes()) {
+        sol.swap(index);
+        LOG_EVERY_N(5000, INFO) << sol.getNodes();
+        if (sol.getCost() == target) {
+            std::cout << sol.getNodes() << " -> " << sol.getCost() << "\n";
+        } else if (sol.getRealCost() < target) {
+            exactSolving(sol, index + 1, target);
+        }
+        sol.swap(index);
+        exactSolving(sol, index + 1, target);
+    }
+}
+
 int main(int argc, char *argv[]) {
 
 //    for(auto const& arg : args) {

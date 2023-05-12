@@ -49,6 +49,8 @@ namespace dferone::safe_set {
         [[nodiscard]] bool isSelected(Graph::Node node) const;
         [[nodiscard]] uint countSelectedInEdges(uint node) const;
         [[nodiscard]] uint countSelectedInEdges(Graph::Node node) const;
+        [[nodiscard]] double getRealCost() const { return cost_; }
+        void debug(const std::string &filename) const;
 
     private:
         const Instance &instance_;

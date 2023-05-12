@@ -69,7 +69,7 @@ namespace dferone::safe_set {
                                                    selected_nodes_(
                                                            instance.getGraph(),
                                                            false), selected_edges_(
-                    instance.getGraph(), false),
+                    instance.getGraph(), true),
                                                    components_(
                                                            instance.getGraph()), is_feasible_(false),
                                                    selected_nodes_fs_(instance.getNumberOfNodes()) {
@@ -239,6 +239,52 @@ namespace dferone::safe_set {
 
     uint Solution::countSelectedInEdges(uint node) const {
         return countSelectedInEdges(instance_.getGraph().nodeFromId(node));
+    }
+
+    void Solution::debug(const std::string &filename) const {
+        std::ofstream out(filename);
+
+        out << "edges";
+        for (auto edge : dferone::ranges::edges(instance_.getGraph())) {
+            auto u = instance_.getGraph().id(instance_.getGraph().u(edge));
+            auto v = instance_.getGraph().id(instance_.getGraph().v(edge));
+            auto id = instance_.getGraph().id(edge);
+            out << ",(" << id << "; " << u << "; " << v << ")";
+        }
+
+        out << "\nselected_nodes_fs_";
+        for (auto node : selected_nodes_fs_) {
+            out << "," << node;
+        }
+        out << "\nselected_nodes";
+        for (auto node : dferone::ranges::nodes(instance_.getGraph())) {
+            if (selected_nodes_[node]) {
+                out << "," << instance_.getGraph().id(node);
+            }
+        }
+        out << "\ncut_";
+        for (auto edge : cut_) {
+            auto u = instance_.getGraph().id(instance_.getGraph().u(edge));
+            auto v = instance_.getGraph().id(instance_.getGraph().v(edge));
+            auto min = std::min(u, v);
+            auto max = std::max(u, v);
+            out << ",(" << min << "; " << max << ")";
+        }
+        out << "\nselected_edges_";
+        for (auto edge : dferone::ranges::edges(instance_.getGraph())) {
+            auto u = instance_.getGraph().id(instance_.getGraph().u(edge));
+            auto v = instance_.getGraph().id(instance_.getGraph().v(edge));
+            auto min = std::min(u, v);
+            auto max = std::max(u, v);
+            if (selected_edges_[edge]) {
+                out << ",(" << min << "; " << max << ")";
+            }
+        }
+
+        out << "\nis_feasible_," << is_feasible_ << "\ncost_," << cost_ << "\n";
+
+
+        out << "\n";
     }
 
 } // dferone::safe_set
