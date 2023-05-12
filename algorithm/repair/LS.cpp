@@ -23,7 +23,7 @@ namespace dferone::safe_set {
                     sol.swap(out);
 
                     if (sol.getCost() < cost) {
-                        LOG(INFO) << "Scambio " << in << " e " << instance_.getGraph().id(out) << " passando da " << cost << " a " << sol.getCost();
+                        //LOG(INFO) << "Scambio " << in << " e " << instance_.getGraph().id(out) << " passando da " << cost << " a " << sol.getCost();
                         modified = true;
                         break;
                     }
@@ -39,7 +39,5 @@ namespace dferone::safe_set {
                 sol.swap(in);
             }
         }
-
-        LOG(INFO) << "Costo finale dopo la LS: " << sol.getCost();
     }
 } // dferone::safe_set

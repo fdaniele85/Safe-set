@@ -60,7 +60,7 @@ namespace dferone::safe_set {
         for (uint i = 0; i < ch.size(); ++i) {
             ch[i] = dis(mt);
         }
-        Solution first(instance_, ch);
+        Solution first(instance_);
 
         gi.repair_solution(first, mt);
 //    first.debugServiceStations();
