@@ -17,18 +17,10 @@ namespace dferone::safe_set {
     }
 
     std::vector<std::unique_ptr<InsertionPair>> BestKInsertionFinder::find(const Solution &sol) const {
-        const auto &instance = sol.getInstance();
-        std::vector<std::unique_ptr<InsertionPair>> ret;
-        for (auto node: dferone::ranges::nodes(instance.getGraph())) {
-            if (sol.isSelected(node)) {
-                continue;
-            }
-
-            auto score = getScore(sol, node);
-            add(ret, node, score);
-        }
-
-        return ret;
+        const auto &graph = sol.getInstance().getGraph();
+        auto transformer = [&graph](uint node){ return graph.nodeFromId(node);};
+        auto ran = sol.getNodes().complement() | std::ranges::views::transform(transformer);
+        return find(sol,ran);
     }
 
     double BestKInsertionFinder::getScore(const Solution &sol, Graph::Node node) const {
@@ -63,6 +55,10 @@ namespace dferone::safe_set {
             vec.insert(vec.begin() + j,
                        std::make_unique<InsertionPair>(node, s));
         }
+    }
+
+    [[nodiscard]] double BestKInsertionFinder::getScore(const Solution &sol, uint node) const {
+        return getScore(sol, sol.getInstance().getGraph().nodeFromId(node));
     }
 
 } /* namespace dferone::medical_specimens */

@@ -23,5 +23,8 @@ namespace dferone::safe_set {
         std::string algorithm;
 
         Parameters(int argc, char *argv[]);
+
+        std::string extractType;
+        double grasp_construction;
     };
 }

@@ -28,6 +28,8 @@ namespace dferone::safe_set {
         --block-size <arg>                      Block size for Path-Relinking [default: 1]
         --unweighted                            The instances are not weighted
         -a <algorithm>, --alg <algorithm>       Algorithm [default: brkga].
+        --extraction <extraction>               Extraction type for GRASP, it can be rcl/hbss [default: rcl]
+        --grasp-construction <arg>              GRSAP construction parameter
 
     Required at least one of:
         --max-iterations <max_iterations>           Maximum number of iterations
@@ -59,6 +61,12 @@ namespace dferone::safe_set {
         block_size = args["--block-size"].asLong();
         weigthed = !(args["--unweighted"].asBool());
         algorithm = args["--alg"].asString();
+        extractType = args["--extraction"].asString();
+        if (args["--grasp-construction"].isString()) {
+            grasp_construction = std::stod(args["--grasp-construction"].asString());
+        } else {
+            grasp_construction = -1;
+        }
 
         if (args["--max-iterations"].asStringList().size() > 0) {
             max_iterations = std::stoi(args["--max-iterations"].asStringList()[0]);
@@ -86,6 +94,13 @@ namespace dferone::safe_set {
         if (elite_percentage + mutant_percentage > 1.0) {
             std::cerr << "Mutant percentage + elite percentage must be lower or equal than 1.\n" << USAGE << '\n';
             exit(255);
+        }
+
+        if (algorithm == "grasp") {
+            if (grasp_construction < 0 || grasp_construction > 1) {
+                std::cerr << "--grasp-construction must be in [0, 1] with GRASP algorithm\n";
+                exit(255);
+            }
         }
     }
 }
