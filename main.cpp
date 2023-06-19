@@ -69,16 +69,16 @@ int main(int argc, char *argv[]) {
         auto ret = brkga.solve();
         std::cout << ret << '\n';
         LOG(INFO) << "Final cost " << ret["solution"]["cost"] << " in " << ret["time"]["wall"] << " seconds";
-    } else if (par.algorithm == "grasp") {
-        dferone::safe_set::tocoho::GRASP g(instance, par);
-        auto ret = g.grasp();
-        std::cout << ret << '\n';
-    } else {
+    } else if (par.algorithm == "alns") {
         dferone::safe_set::ALNS alns(instance, par);
         auto ret = alns.solve();
         std::cout << ret << '\n';
         LOG(INFO) << "Final cost " << ret["solution"]["cost"] << " in " << ret["time"]["wall"] << " seconds";
-    };
+    } else {
+        dferone::safe_set::tocoho::GRASP g(instance, par);
+        auto ret = g.solve();
+        std::cout << ret << '\n';
+    }
 
     return 0;
 }

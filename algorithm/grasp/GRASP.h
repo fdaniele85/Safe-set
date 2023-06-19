@@ -10,13 +10,14 @@
 #include "../Parameters.h"
 #include <json.hpp>
 #include <random>
+#include <lemon/time_measure.h>
 
 namespace dferone::safe_set::tocoho {
 
     class GRASP {
     public:
         GRASP(const Instance &instance, const Parameters &parameters);
-        nlohmann::json grasp();
+        nlohmann::json solve();
 
     private:
         const Instance &instance_;
@@ -24,6 +25,9 @@ namespace dferone::safe_set::tocoho {
         mutable std::mt19937 mt_;
 
         Graph::Node extract(const std::vector<std::unique_ptr<InsertionPair>> &pairs);
+        [[nodiscard]] Solution grasp();
+        [[nodiscard]] Solution sdt();
+        void destructive(Solution &s);
     };
 
 } // dferone::safe_set::tocoho

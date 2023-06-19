@@ -3,36 +3,81 @@
 //
 
 #include "GRASP.h"
-#include <lemon/time_measure.h>
 #include "../../entities/Incumbent.h"
 #include "../destroy/BestKRemoveFinder.h"
 #include <random.h>
+#include <easylogging++.h>
 
 namespace dferone::safe_set::tocoho {
     GRASP::GRASP(const Instance &instance, const Parameters &parameters) : instance_(instance), parameters_(parameters), mt_(parameters.seed) {
     }
 
-    nlohmann::json GRASP::grasp() {
-        lemon::Timer timer(true);
-        timer.stop();
+    Solution GRASP::grasp() {
         Solution best(instance_);
 
         BestKInsertionFinder insertionFinder(instance_.getNumberOfNodes(), GreedyCriterion::k_numberOfEdges);
-        BestKRemoveFinder removeFinder(instance_.getNumberOfNodes(), GreedyCriterion::k_cost);
 
         while (!best.isFeasible()) {
             auto v = extract(insertionFinder.find(best));
             best.swap(v);
         }
 
-        for (const auto &pair : removeFinder.find(best)) {
+        destructive(best);
+        return best;
+    }
+
+    void GRASP::destructive(Solution &s) {
+        BestKRemoveFinder removeFinder(instance_.getNumberOfNodes(), GreedyCriterion::k_cost);
+
+        for (const auto &pair : removeFinder.find(s)) {
             auto node = pair->first;
-            best.swap(node);
-            if (!best.isFeasible()) {
-                best.swap(node);
+            s.swap(node);
+            if (!s.isFeasible()) {
+                s.swap(node);
+            }
+        }
+    }
+
+    Solution GRASP::sdt() {
+        auto best = grasp();
+        auto s = best;
+
+        // FIXME gamma deve diventare un parametro
+        auto gamma = 0.25;
+
+        for (uint i = 0; i < static_cast<uint>(gamma * instance_.getNumberOfNodes()); ++i) {
+            auto C = s.getAdjacentNodes();
+            Graph::Node best_node { lemon::INVALID };
+            double min { std::numeric_limits<double>::max() };
+
+            for (const auto &node : C) {
+                if (instance_.getCost(node) < min) {
+                    min = instance_.getCost(node);
+                    best_node = node;
+                }
+            }
+
+            s.swap(best_node);
+            auto s_prime = s;
+            destructive(s_prime);
+            if (s_prime.getCost() < best.getCost()) {
+                best = s_prime;
             }
         }
 
+        return best;
+    }
+
+    nlohmann::json GRASP::solve() {
+        lemon::Timer timer(true);
+        Solution best(instance_);
+        if (parameters_.algorithm == "grasp") {
+            best = grasp();
+        } else if (parameters_.algorithm == "sdt") {
+            best = sdt();
+        } else {
+            LOG(FATAL) << "Algorithm parameters_.algorithm not recognized.";
+        }
         timer.stop();
 
         auto js = nlohmann::json::object();

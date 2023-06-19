@@ -27,7 +27,7 @@ namespace dferone::safe_set {
         --pr-iterations <arg>                   Number of iterations between Path-Relinking [default: 50]
         --block-size <arg>                      Block size for Path-Relinking [default: 1]
         --unweighted                            The instances are not weighted
-        -a <algorithm>, --alg <algorithm>       Algorithm [default: brkga].
+        -a <algorithm>, --alg <algorithm>       Algorithm [default: alns].
         --extraction <extraction>               Extraction type for GRASP, it can be rcl/hbss [default: rcl]
         --grasp-construction <arg>              GRSAP construction parameter
 
@@ -96,7 +96,7 @@ namespace dferone::safe_set {
             exit(255);
         }
 
-        if (algorithm == "grasp") {
+        if (algorithm != "alns" && algorithm != "brkga") {
             if (grasp_construction < 0 || grasp_construction > 1) {
                 std::cerr << "--grasp-construction must be in [0, 1] with GRASP algorithm\n";
                 exit(255);
