@@ -81,6 +81,8 @@ namespace dferone::safe_set::tocoho {
             best = sdt();
         } else if (parameters_.algorithm == "adt") {
             best = adt();
+        } else if (parameters_.algorithm == "tadt") {
+            best = tadt();
         } else {
             LOG(FATAL) << "Algorithm parameters_.algorithm not recognized.";
         }
@@ -165,6 +167,54 @@ namespace dferone::safe_set::tocoho {
                 ++l;
             }
         } while (l <= gamma * instance_.getNumberOfNodes());
+        return s_star;
+    }
+
+    Solution GRASP::tadt() {
+        // FIXME gamma deve diventare un parametro
+        auto gamma = 0.25;
+
+        auto getNode = [this](uint n) { return instance_.getNode(n); };
+
+        Solution s(instance_);
+        Solution s_star(instance_);
+        for (const auto &node : dferone::ranges::nodes(instance_.getGraph())) {
+            s_star.swap(node);
+        }
+
+        auto l = 0u;
+        auto found = false;
+
+        while (true) {
+            dferone::containers::FiniteSet<uint> C { instance_.getNumberOfNodes(), s.getNodes().complement() };
+            auto stop = false;
+
+            while (!stop && !C.empty()) {
+                auto v_new = extraction(s, C | std::views::transform(getNode));
+                C.remove(instance_.getGraph().id(v_new));
+
+                auto s_cup_v = s;
+                s_cup_v.swap(v_new);
+                if (s_cup_v.isFeasible()) {
+                    found = true;
+                    auto s_prime = destructive(s_cup_v);
+                    if (s_prime.getCost() < s_star.getCost()) {
+                        s_star = s_prime;
+                    }
+                } else {
+                    s.swap(v_new);
+                    if (found) {
+                        ++l;
+                    }
+                    stop = true;
+                }
+            }
+
+            if (l > gamma * instance_.getNumberOfNodes() || C.empty()) {
+                break;
+            }
+        }
+
         return s_star;
     }
 

@@ -36,6 +36,7 @@ namespace dferone::safe_set::tocoho {
         [[nodiscard]] Solution grasp();
         [[nodiscard]] Solution sdt();
         [[nodiscard]] Solution adt();
+        [[nodiscard]] Solution tadt();
         [[nodiscard]] Solution destructive(const Solution &s) const;
     };
 
