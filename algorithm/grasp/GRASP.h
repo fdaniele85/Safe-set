@@ -25,9 +25,18 @@ namespace dferone::safe_set::tocoho {
         mutable std::mt19937 mt_;
 
         Graph::Node extract(const std::vector<std::unique_ptr<InsertionPair>> &pairs);
+        template <std::ranges::range Range>
+        Graph::Node extraction(const Solution &s, Range C) {
+            BestKInsertionFinder insertionFinder(instance_.getNumberOfNodes(), GreedyCriterion::k_numberOfEdges);
+
+            auto pairs = insertionFinder.find(s, C);
+            return extract(pairs);
+        }
+
         [[nodiscard]] Solution grasp();
         [[nodiscard]] Solution sdt();
-        void destructive(Solution &s);
+        [[nodiscard]] Solution adt();
+        [[nodiscard]] Solution destructive(const Solution &s) const;
     };
 
 } // dferone::safe_set::tocoho

@@ -10,7 +10,7 @@ include(FetchContent)
 FetchContent_Declare(
         dferone
         GIT_REPOSITORY https://github.com/fdaniele85/dferone
-        GIT_TAG v1.4.0
+        GIT_TAG v1.4.1
 )
 FetchContent_MakeAvailable(dferone)
 

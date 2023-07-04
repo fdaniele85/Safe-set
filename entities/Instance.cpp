@@ -136,4 +136,8 @@ namespace dferone::safe_set {
     double Instance::getCost(uint n) const {
         return getCost(g_->nodeFromId(n));
     }
+
+    [[nodiscard]] Graph::Node Instance::getNode(uint n) const {
+        return g_->nodeFromId(n);
+    }
 }

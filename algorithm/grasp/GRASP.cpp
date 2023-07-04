@@ -7,6 +7,7 @@
 #include "../destroy/BestKRemoveFinder.h"
 #include <random.h>
 #include <easylogging++.h>
+#include <ranges.h>
 
 namespace dferone::safe_set::tocoho {
     GRASP::GRASP(const Instance &instance, const Parameters &parameters) : instance_(instance), parameters_(parameters), mt_(parameters.seed) {
@@ -15,27 +16,31 @@ namespace dferone::safe_set::tocoho {
     Solution GRASP::grasp() {
         Solution best(instance_);
 
+        auto getNode = [this](uint n) { return instance_.getNode(n); };
+
         BestKInsertionFinder insertionFinder(instance_.getNumberOfNodes(), GreedyCriterion::k_numberOfEdges);
 
         while (!best.isFeasible()) {
-            auto v = extract(insertionFinder.find(best));
+            auto v = extraction(best, best.getNodes().complement() | std::views::transform(getNode));
             best.swap(v);
         }
 
-        destructive(best);
-        return best;
+        return destructive(best);
     }
 
-    void GRASP::destructive(Solution &s) {
+    Solution GRASP::destructive(const Solution &s) const {
+        Solution out { s };
         BestKRemoveFinder removeFinder(instance_.getNumberOfNodes(), GreedyCriterion::k_cost);
 
-        for (const auto &pair : removeFinder.find(s)) {
+        for (const auto &pair : removeFinder.find(out)) {
             auto node = pair->first;
-            s.swap(node);
-            if (!s.isFeasible()) {
-                s.swap(node);
+            out.swap(node);
+            if (!out.isFeasible()) {
+                out.swap(node);
             }
         }
+
+        return out;
     }
 
     Solution GRASP::sdt() {
@@ -58,8 +63,7 @@ namespace dferone::safe_set::tocoho {
             }
 
             s.swap(best_node);
-            auto s_prime = s;
-            destructive(s_prime);
+            auto s_prime = destructive(s);
             if (s_prime.getCost() < best.getCost()) {
                 best = s_prime;
             }
@@ -75,6 +79,8 @@ namespace dferone::safe_set::tocoho {
             best = grasp();
         } else if (parameters_.algorithm == "sdt") {
             best = sdt();
+        } else if (parameters_.algorithm == "adt") {
+            best = adt();
         } else {
             LOG(FATAL) << "Algorithm parameters_.algorithm not recognized.";
         }
@@ -118,4 +124,48 @@ namespace dferone::safe_set::tocoho {
 
         }
     }
+
+    Solution GRASP::adt() {
+        // FIXME gamma deve diventare un parametro
+        auto gamma = 0.25;
+
+        Solution s(instance_);
+        Solution s_star(instance_);
+        for (const auto &node : dferone::ranges::nodes(instance_.getGraph())) {
+            s_star.swap(node);
+        }
+
+        auto l = 0u;
+        auto found = false;
+
+        do {
+            dferone::containers::FiniteSet<uint> C { instance_.getNumberOfNodes(), s.getNodes().complement() };
+
+            for (auto c  : s.getNodes().complement()) {
+                auto s_cup_c = s;
+                s_cup_c.swap(c);
+                if (s_cup_c.isFeasible()) {
+                    found = true;
+                    auto s_prime = destructive(s_cup_c);
+                    if (s_prime.getCost() < s_star.getCost()) {
+                        s_star = s_prime;
+                    }
+                    C.remove(c);
+                }
+            }
+
+            if (C.empty()) {
+                break;
+            }
+
+            auto getNode = [this](uint n) { return instance_.getNode(n); };
+            auto v_new = extraction(s, C | std::views::transform(getNode));
+            s.swap(v_new);
+            if (found) {
+                ++l;
+            }
+        } while (l <= gamma * instance_.getNumberOfNodes());
+        return s_star;
+    }
+
 } // dferone::safe_set::tocoho

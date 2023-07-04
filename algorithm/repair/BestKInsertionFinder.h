@@ -21,8 +21,8 @@ namespace dferone::safe_set {
 
         [[nodiscard]] std::vector<std::unique_ptr<InsertionPair>> find(const Solution &sol) const;
 
-        template <std::ranges::range Iterator>
-        [[nodiscard]] std::vector<std::unique_ptr<InsertionPair>> find(const Solution &sol, Iterator nodes_to_add) const {
+        template <std::ranges::range Range>
+        [[nodiscard]] std::vector<std::unique_ptr<InsertionPair>> find(const Solution &sol, Range nodes_to_add) const {
             const auto &instance = sol.getInstance();
             std::vector<std::unique_ptr<InsertionPair>> ret;
             for (const auto &node: nodes_to_add) {

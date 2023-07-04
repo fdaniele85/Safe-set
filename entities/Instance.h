@@ -33,6 +33,7 @@ namespace dferone::safe_set {
         bool existsEdge(Graph::Node n1, Graph::Node n2) const;
 
         friend std::ostream &operator<<(std::ostream &out, const Instance &instance);
+        [[nodiscard]] Graph::Node getNode(uint n) const;
 
 
     private:
